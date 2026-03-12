@@ -1,109 +1,479 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Crypto Prices</title>
-
-    <!-- Bootstrap -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
-
-    <!-- Icons -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Crypto Prices - CryptoTracker Pro</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
-
+    
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d4ff;
+            --secondary: #7c3aed;
+            --success: #10b981;
+            --danger: #ef4444;
+            --dark-1: #0a0e27;
+            --dark-2: #0f1629;
+            --dark-3: #1a1f3a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0aec0;
+            --gradient-2: linear-gradient(135deg, #00d4ff 0%, #7c3aed 100%);
+        }
+
         body {
-            background: #f5f6fa;
-            font-family: 'Segoe UI', sans-serif;
-            animation: fadeIn 0.6s ease-in-out;
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-1);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
         }
-        @keyframes fadeIn {
-            from {opacity: 0;}
-            to {opacity: 1;}
+
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at top, rgba(0, 212, 255, 0.15) 0%, transparent 50%),
+                        radial-gradient(ellipse at bottom, rgba(124, 58, 237, 0.15) 0%, transparent 50%);
+            z-index: -1;
         }
-        .navbar-brand img {
-            width: 38px;
-            margin-right: 8px;
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.2;
+            animation: float 20s ease-in-out infinite;
+            z-index: -1;
         }
-        .card-custom {
-            border-radius: 20px;
-            border: none;
-            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+
+        .orb1 {
+            width: 600px;
+            height: 600px;
+            background: var(--gradient-2);
+            top: -300px;
+            left: -300px;
         }
-        .green {
-            color: #16c784;
-            font-weight: 600;
+
+        .orb2 {
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            bottom: -250px;
+            right: -250px;
+            animation-delay: 10s;
         }
-        .red {
-            color: #ea3943;
-            font-weight: 600;
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            33% { transform: translate(50px, -50px); }
+            66% { transform: translate(-50px, 50px); }
         }
-        table tr {
-            transition: 0.25s;
+
+        /* Navbar */
+        .navbar {
+            background: rgba(10, 14, 39, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.2rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
         }
-        table tr:hover {
-            background: #eef1f6;
-            transform: scale(1.01);
+
+        .navbar-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
-        h2 {
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .logo {
+            width: 45px;
+            height: 45px;
+            background: var(--gradient-2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(0, 212, 255, 0.5); }
+            50% { box-shadow: 0 0 50px rgba(0, 212, 255, 0.8); }
+        }
+
+        .brand-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
             font-weight: 700;
+            background: var(--gradient-2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar-nav {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        /* Header */
+        .page-header {
+            text-align: center;
+            margin-bottom: 4rem;
+            animation: fadeInDown 1s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-icon {
+            width: 90px;
+            height: 90px;
+            background: var(--gradient-2);
+            border-radius: 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.4);
+        }
+
+        .page-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        /* Glass Card */
+        .glass-card {
+            background: rgba(26, 31, 58, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 3rem;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            animation: fadeInUp 1s ease 0.3s backwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Table */
+        .crypto-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 1rem;
+        }
+
+        .crypto-table thead th {
+            padding: 1.5rem 2rem;
+            text-align: left;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .crypto-table tbody tr {
+            background: rgba(51, 65, 85, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .crypto-table tbody tr:hover {
+            background: rgba(51, 65, 85, 0.7);
+            transform: translateX(5px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2);
+        }
+
+        .crypto-table tbody tr td {
+            padding: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .crypto-table tbody tr td:first-child {
+            border-left: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px 0 0 16px;
+        }
+
+        .crypto-table tbody tr td:last-child {
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 0 16px 16px 0;
+        }
+
+        .coin-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .coin-icon {
+            width: 45px;
+            height: 45px;
+            background: var(--gradient-2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.4);
+        }
+
+        .coin-price {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .coin-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .coin-change.positive {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .coin-change.negative {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .coin-change i {
+            font-size: 1rem;
+        }
+
+        /* Back Button */
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1.2rem 2.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            color: var(--primary);
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            margin-top: 3rem;
+        }
+
+        .btn-back:hover {
+            background: rgba(0, 212, 255, 0.1);
+            transform: translateX(-5px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .actions {
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar-nav {
+                display: none;
+            }
+
+            .page-title {
+                font-size: 2.5rem;
+            }
+
+            .glass-card {
+                padding: 2rem 1rem;
+                overflow-x: auto;
+            }
+
+            .crypto-table thead th,
+            .crypto-table tbody tr td {
+                padding: 1rem;
+                font-size: 0.9rem;
+            }
+
+            .coin-name {
+                font-size: 1.1rem;
+            }
+
+            .coin-price {
+                font-size: 1.2rem;
+            }
+
+            .coin-change {
+                font-size: 0.95rem;
+                padding: 0.5rem 1rem;
+            }
         }
     </style>
 </head>
-
 <body>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
 
-<!-- NAVBAR -->
-<nav class="navbar navbar-light bg-white shadow-sm py-3">
-    <div class="container d-flex align-items-center">
-        <a class="navbar-brand d-flex align-items-center" href="/">
-            <img src="https://cryptologos.cc/logos/bitcoin-btc-logo.png" alt="logo">
-            <span class="fw-bold fs-4">CryptoTracker</span>
-        </a>
-
-        <ul class="nav">
-            <li class="nav-item"><a class="nav-link fw-semibold" href="/">Home</a></li>
-            <li class="nav-item"><a class="nav-link fw-semibold" href="#">Market</a></li>
-            <li class="nav-item"><a class="nav-link fw-semibold" href="#">Alerts</a></li>
-        </ul>
-    </div>
-</nav>
-
-<!-- CONTENT -->
-<div class="container mt-5">
-    <div class="card card-custom p-4">
-
-        <h2 class="text-center mb-4"><i class="fa-solid fa-coins"></i> Live Crypto Prices</h2>
-
-        <table class="table table-hover table-bordered">
-            <thead class="table-light">
-            <tr>
-                <th>Coins</th>
-                <th>Price (USD)</th>
-                <th>24h Change (%)</th>
-            </tr>
-            </thead>
-
-            <tbody>
-            <tr th:each="coin : ${coins}">
-                <td th:text="${coin.name}" class="fw-bold"></td>
-
-                <td th:text="${coin.price}"></td>
-
-                <td th:text="${coin.change24h}"
-                    th:classappend="${coin.change24h >= 0} ? 'green' : 'red'">
-                </td>
-            </tr>
-            </tbody>
-        </table>
-
-        <div class="text-center mt-4">
-            <a href="/" class="btn btn-secondary btn-lg">
-                <i class="fa-solid fa-arrow-left"></i> Back
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">
+                <div class="logo">
+                    <i class="fa-brands fa-bitcoin"></i>
+                </div>
+                <span class="brand-text">CryptoTracker</span>
             </a>
+            <ul class="navbar-nav">
+                <li><a href="/" class="nav-link">Home</a></li>
+                <li><a href="#" class="nav-link">Market</a></li>
+                <li><a href="#" class="nav-link">Alerts</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="header-icon">
+                <i class="fa-solid fa-coins"></i>
+            </div>
+            <h1 class="page-title">Live Crypto Prices</h1>
+            <p class="page-subtitle">Real-time cryptocurrency market data updated every second</p>
         </div>
 
-    </div>
-</div>
+        <!-- Results Card -->
+        <div class="glass-card">
+            <table class="crypto-table">
+                <thead>
+                    <tr>
+                        <th>Cryptocurrency</th>
+                        <th>Price (USD)</th>
+                        <th>24h Change</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="coin : ${coins}">
+                        <td>
+                            <div class="coin-name">
+                                <div class="coin-icon">
+                                    <i class="fa-solid fa-coins"></i>
+                                </div>
+                                <span th:text="${coin.name}">Bitcoin</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="coin-price" th:text="${coin.price}">$42,158.32</div>
+                        </td>
+                        <td>
+                            <div class="coin-change" 
+                                 th:classappend="${coin.change24h >= 0} ? 'positive' : 'negative'">
+                                <i th:class="${coin.change24h >= 0} ? 'fa-solid fa-arrow-up' : 'fa-solid fa-arrow-down'"></i>
+                                <span th:text="${coin.change24h >= 0 ? '+' : ''} + ${coin.change24h} + '%'">+3.24%</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
 
+            <div class="actions">
+                <a href="/" class="btn-back">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to Tracker
+                </a>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
